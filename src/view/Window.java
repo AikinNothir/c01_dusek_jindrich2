@@ -9,7 +9,7 @@ public class Window extends JFrame {
 
     public Window(int width, int height) {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setTitle("KPGR1 2026/2027");
+        setTitle("Rasterization 101");
         setVisible(true);
 
         panel = new Panel(width, height);

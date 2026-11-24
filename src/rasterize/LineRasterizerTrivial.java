@@ -9,5 +9,5 @@ public class LineRasterizerTrivial extends LineRasterizer {
     }
 
     @Override
-    public void rasterize(int x1, int y1, int x2, int y2) { System.out.println("===== rasterize potomek ====="); }
+    public void rasterize(int x1, int y1, int x2, int y2) { System.out.println("===== rasterize child ====="); }
 }
