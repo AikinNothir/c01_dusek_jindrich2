@@ -10,11 +10,13 @@ public class Window extends JFrame {
     public Window(int width, int height) {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setTitle("Rasterization 101");
-        setVisible(true);
 
         panel = new Panel(width, height);
         add(panel);
         pack();
+
+        setLocationRelativeTo(null);
+        setVisible(true);
 
         panel.setFocusable(true);
         panel.grabFocus();
