@@ -14,17 +14,20 @@ public class LineRasterizerTrivial extends LineRasterizer {
     @Override
     public void rasterize(int x1, int y1, int x2, int y2) {
         System.out.println("===== rasterize child =====");
-
-        for (int x = x1; x <= x2; x++ ) {
-
             int dy = (y2 - y1);
             int dx = (x2 - x1);
 
             double k = (double) dy / dx;
-            double q = y1 - (k * x);
+            double q = y1 - (k * x1);
+
+
+        for (int x = x1; x <= x2; x++ ) {
 
             double y = k * x + q;
 
+            System.out.println("x: " + x + " y: " + y );
+            System.out.println("dx: " + dx + " dy: " + dy);
+            System.out.println("k: " + k + " q: " + q);
             raster.setPixel(x, (int) Math.round(y), 0xffffff);
         }
 
