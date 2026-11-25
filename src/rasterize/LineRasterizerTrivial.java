@@ -21,14 +21,19 @@ public class LineRasterizerTrivial extends LineRasterizer {
             double q = y1 - (k * x1);
 
         if ( Math.abs(dx) > Math.abs(dy)){
-            for (int x = x1; x <= y2; x++ ) {
+            for (int x = x1; x <= x2; x++ ) {
                 double y = k * x + q;
                 raster.setPixel(x, (int) Math.round(y), 0xffffff);
             }
-        } else {
-            for (int y = y1; y <= x2; y++ ) {
+        } else if( dx != 0) {
+            for (int y = y1; y <= y2; y++ ) {
                 double x = (y - q)/k;
                 raster.setPixel((int) Math.round(x), y, 0xffffff);
+            }
+        } else {
+            for (int y = y1; y <= y2; y++ ) {
+                int x = x1;
+                raster.setPixel(x, y, 0xffffff);
             }
         }
 
