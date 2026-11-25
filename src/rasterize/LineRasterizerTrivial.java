@@ -46,10 +46,18 @@ public class LineRasterizerTrivial extends LineRasterizer {
             }
 
         } else {
-            for (int y = y1; y <= y2; y++ ) {
-                int x = x1;
-                raster.setPixel(x, y, 0xffffff);
+            if (y1 < y2) {
+                for (int y = y1; y <= y2; y++ ) {
+                    int x = x1;
+                    raster.setPixel(x, y, 0xffffff);
+                }
+            } else {
+                for (int y = y2; y <= y1; y++ ) {
+                    int x = x1;
+                    raster.setPixel(x, y, 0xffffff);
+                }
             }
+
         }
 
 
