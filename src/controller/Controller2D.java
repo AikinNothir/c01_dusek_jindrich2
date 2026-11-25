@@ -1,9 +1,13 @@
 package controller;
 
-
-import view.Panel;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
+
+import view.Panel;
+import rasterize.LineRasterizer;
+import rasterize.LineRasterizerTrivial;
+import rasterize.LineRasterizerGraphics;
 
 public class Controller2D {
     private final Panel panel;
@@ -12,6 +16,7 @@ public class Controller2D {
         this.panel = panel;
 
         initListeners();
+        drawScene();
     }
 
     private void initListeners() {
@@ -26,6 +31,10 @@ public class Controller2D {
     private void drawScene() {
         panel.getRaster().clear();
 
+        LineRasterizer lineRasterizer =
+                new LineRasterizerTrivial(panel.getRaster());
+
+        lineRasterizer.rasterize(100, 100, 400, 250);
 
         panel.repaint();
     }

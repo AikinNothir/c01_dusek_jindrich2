@@ -10,6 +10,6 @@ public abstract class LineRasterizer {
     }
 
     public void rasterize(int x1, int y1, int x2, int y2) {
-        System.out.println("===== rasterize front =====");
+        System.out.println("===== rasterize parent =====");
     }
 }
