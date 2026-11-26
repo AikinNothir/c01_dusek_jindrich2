@@ -13,8 +13,6 @@ public class LineRasterizerAligned extends LineRasterizer {
         System.out.println("===== rasterize child =====");
         int dy = (y2 - y1);
         int dx = (x2 - x1);
-        double k = (double) dy / dx;
-        double q = y1 - (k * x1);
 
         if ( Math.abs(dx) > Math.abs(dy)){
             int stepX = (x1 < x2) ? 1 : -1;

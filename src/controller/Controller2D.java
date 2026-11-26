@@ -11,6 +11,10 @@ import rasterize.LineRasterizerGraphics;
 
 public class Controller2D {
     private final Panel panel;
+    private int startX, startY;
+    private int endX, endY;
+
+    private boolean drawing = false;
 
     public Controller2D(Panel panel) {
         this.panel = panel;
@@ -23,14 +27,31 @@ public class Controller2D {
         panel.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
+                startX = e.getX();
+                startY = e.getY();
+                drawing = true;
+            }
 
+
+
+            public void mouseReleased(MouseEvent e) {
+                endX = e.getX();
+                endY = e.getY();
+                drawing = false;
+                panel.repaint();
             }
         });
-    }
+        panel.addMouseMotionListener(new  MouseMotionAdapter() {
+            public void mouseDragged(MouseEvent e) {
+                endX = e.getX();
+                endY = e.getY();
+                drawing = true;
+                panel.repaint();
+            }}
+            );
 
     private void drawScene() {
         panel.getRaster().clear();
-
         LineRasterizer lineRasterizer =
                 new LineRasterizerTrivial(panel.getRaster());
 
