@@ -4,6 +4,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 
+import rasterize.LineRasterizerAligned;
 import view.Panel;
 import rasterize.LineRasterizer;
 import rasterize.LineRasterizerTrivial;
@@ -29,6 +30,8 @@ public class Controller2D {
             public void mousePressed(MouseEvent e) {
                 startX = e.getX();
                 startY = e.getY();
+                endX = startX;
+                endY = startY;
                 drawing = true;
                 drawScene();
             }
@@ -39,14 +42,12 @@ public class Controller2D {
                 endY = e.getY();
                 drawing = false;
                 panel.repaint();
-                drawScene();
             }
         });
         panel.addMouseMotionListener(new  MouseMotionAdapter() {
             public void mouseDragged(MouseEvent e) {
                 endX = e.getX();
                 endY = e.getY();
-                drawing = true;
                 panel.repaint();
                 drawScene();
             }}
@@ -58,9 +59,11 @@ public class Controller2D {
         panel.getRaster().clear();
         LineRasterizer lineRasterizer =
                 new LineRasterizerTrivial(panel.getRaster());
+        LineRasterizer lineRasterizerAligned =
+                new LineRasterizerAligned(panel.getRaster());
         if (drawing) {
             lineRasterizer.rasterize(startX,startY,endX, endY);
-        }
+        } //else if (drawing &&  )
         panel.repaint();
     }
 }
