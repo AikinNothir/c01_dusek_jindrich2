@@ -21,6 +21,7 @@ public class Controller2D {
     private int endX, endY;
 
     private boolean drawing = false;
+    private boolean alignedDrawing = false;
 
     private final List<Line> lines = new ArrayList<>();
 
@@ -37,8 +38,10 @@ public class Controller2D {
             public void mousePressed(MouseEvent e) {
                 startX = e.getX();
                 startY = e.getY();
+
                 endX = startX;
                 endY = startY;
+
                 drawing = true;
                 drawScene();
             }
@@ -49,6 +52,16 @@ public class Controller2D {
                 endY = e.getY();
 
                 Point start = new Point(startX, startY);
+                if (e.isShiftDown()) {
+                    int dx = endX - startX;
+                    int dy = endY - startY;
+
+                    if (Math.abs(dx) > Math.abs(dy)) {
+                        endY = startY;
+                    } else {
+                        endX = startX;
+                    }
+                }
                 Point end = new Point(endX, endY);
 
                 Line line = new Line(start, end);
@@ -64,7 +77,9 @@ public class Controller2D {
             public void mouseDragged(MouseEvent e) {
                 endX = e.getX();
                 endY = e.getY();
-                panel.repaint();
+
+                alignedDrawing = e.isShiftDown();
+
                 drawScene();
             }}
         );
@@ -87,7 +102,12 @@ public class Controller2D {
         LineRasterizer lineRasterizerAligned =
                 new LineRasterizerAligned(panel.getRaster());
         if (drawing) {
-            lineRasterizer.rasterize(startX, startY, endX, endY);
+            if (alignedDrawing) {
+                lineRasterizerAligned.rasterize(startX, startY, endX, endY);
+            } else {
+                lineRasterizer.rasterize(startX, startY, endX, endY);
+            }
+
         }
         panel.repaint();
     }
