@@ -34,7 +34,11 @@ public class Controller2D {
         LineRasterizer lineRasterizer =
                 new LineRasterizerTrivial(panel.getRaster());
 
-        lineRasterizer.rasterize(100, 100, 150, 100);
+        lineRasterizer.rasterize(100, 100, 100, 150);
+        lineRasterizer.rasterize(100, 150, 150, 150);
+        lineRasterizer.rasterize(150, 150, 150, 100);
+        lineRasterizer.rasterize(150, 100, 100, 100);
+
 
         panel.repaint();
     }

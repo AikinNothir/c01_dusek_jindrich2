@@ -1,7 +1,6 @@
 package rasterize;
 
 import raster.Raster;
-import geometry.Line;
 
 import javax.swing.*;
 
@@ -21,42 +20,26 @@ public class LineRasterizerTrivial extends LineRasterizer {
             double q = y1 - (k * x1);
 
         if ( Math.abs(dx) > Math.abs(dy)){
-            if (x1 < x2) {
-                for (int x = x1; x <= x2; x++) {
-                    double y = k * x + q;
-                    raster.setPixel(x, (int) Math.round(y), 0xffffff);
-                }
-            } else {
-                for (int x = x2; x <= x1; x++) {
-                    double y = k * x + q;
-                    raster.setPixel(x, (int) Math.round(y), 0xffffff);
-                }
+            int stepX = (x1 < x2) ? 1 : -1;
+
+            for (int x = x1; (x2 - x) * stepX >= 0; x += stepX) {
+                double y = k * x + q;
+                raster.setPixel(x, (int) Math.round(y), 0xffffff);
             }
         } else if( dx != 0) {
-            if (y1 < y2) {
-                for (int y = y1; y <= y2; y++ ) {
-                    double x = (y - q)/k;
-                    raster.setPixel((int) Math.round(x), y, 0xffffff);
-                }
-            } else  {
-                for (int y = y2; y <= y1; y++ ) {
-                    double x = (y - q)/k;
-                    raster.setPixel((int) Math.round(x), y, 0xffffff);
-                }
+            int stepY = (y1 < y2) ? 1 : -1;
+
+            for (int y = y1; (y2 - y) * stepY >= 0; y += stepY) {
+                double x = (y - q) - k;
+                raster.setPixel((int) Math.round(x), y, 0xffffff);
+            }
+        } else {
+            int stepY = (y1 < y2) ? 1 : -1;
+            for (int y = y1; (y2 - y) * stepY >= 0; y += stepY) {
+                int x = x1;
+                raster.setPixel(x, y, 0xffffff);
             }
 
-        } else {
-            if (y1 < y2) {
-                for (int y = y1; y <= y2; y++ ) {
-                    int x = x1;
-                    raster.setPixel(x, y, 0xffffff);
-                }
-            } else {
-                for (int y = y2; y <= y1; y++ ) {
-                    int x = x1;
-                    raster.setPixel(x, y, 0xffffff);
-                }
-            }
 
         }
 
