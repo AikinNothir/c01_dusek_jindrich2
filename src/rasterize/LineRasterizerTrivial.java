@@ -30,7 +30,7 @@ public class LineRasterizerTrivial extends LineRasterizer {
             int stepY = (y1 < y2) ? 1 : -1;
 
             for (int y = y1; (y2 - y) * stepY >= 0; y += stepY) {
-                double x = (y - q) - k;
+                double x = (y - q) / k;
                 raster.setPixel((int) Math.round(x), y, 0xffffff);
             }
         } else {
