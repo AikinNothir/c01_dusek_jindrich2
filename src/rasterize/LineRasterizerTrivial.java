@@ -12,7 +12,6 @@ public class LineRasterizerTrivial extends LineRasterizer {
 
     @Override
     public void rasterize(int x1, int y1, int x2, int y2) {
-        System.out.println("===== rasterize child =====");
             int dy = (y2 - y1);
             int dx = (x2 - x1);
 

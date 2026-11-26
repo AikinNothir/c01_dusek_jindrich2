@@ -30,6 +30,7 @@ public class Controller2D {
                 startX = e.getX();
                 startY = e.getY();
                 drawing = true;
+                drawScene();
             }
 
 
@@ -38,6 +39,7 @@ public class Controller2D {
                 endY = e.getY();
                 drawing = false;
                 panel.repaint();
+                drawScene();
             }
         });
         panel.addMouseMotionListener(new  MouseMotionAdapter() {
@@ -46,6 +48,7 @@ public class Controller2D {
                 endY = e.getY();
                 drawing = true;
                 panel.repaint();
+                drawScene();
             }}
         );
     }
@@ -55,7 +58,9 @@ public class Controller2D {
         panel.getRaster().clear();
         LineRasterizer lineRasterizer =
                 new LineRasterizerTrivial(panel.getRaster());
-
+        if (drawing) {
+            lineRasterizer.rasterize(startX,startY,endX, endY);
+        }
         panel.repaint();
     }
 }
