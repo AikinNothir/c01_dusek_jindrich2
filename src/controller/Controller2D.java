@@ -33,7 +33,6 @@ public class Controller2D {
             }
 
 
-
             public void mouseReleased(MouseEvent e) {
                 endX = e.getX();
                 endY = e.getY();
@@ -48,7 +47,9 @@ public class Controller2D {
                 drawing = true;
                 panel.repaint();
             }}
-            );
+        );
+    }
+
 
     private void drawScene() {
         panel.getRaster().clear();
