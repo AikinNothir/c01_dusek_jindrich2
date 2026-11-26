@@ -3,12 +3,17 @@ package controller;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
+import java.util.ArrayList;
+import java.util.List;
 
-import rasterize.LineRasterizerAligned;
-import view.Panel;
+
+import geometry.Line;
+import geometry.Point;
 import rasterize.LineRasterizer;
+import rasterize.LineRasterizerAligned;
 import rasterize.LineRasterizerTrivial;
 import rasterize.LineRasterizerGraphics;
+import view.Panel;
 
 public class Controller2D {
     private final Panel panel;
@@ -16,6 +21,8 @@ public class Controller2D {
     private int endX, endY;
 
     private boolean drawing = false;
+
+    private final List<Line> lines = new ArrayList<>();
 
     public Controller2D(Panel panel) {
         this.panel = panel;
@@ -40,8 +47,17 @@ public class Controller2D {
             public void mouseReleased(MouseEvent e) {
                 endX = e.getX();
                 endY = e.getY();
+
+                Point start = new Point(startX, startY);
+                Point end = new Point(endX, endY);
+
+                Line line = new Line(start, end);
+                lines.add(line);
+
                 drawing = false;
-                panel.repaint();
+                drawScene();
+
+
             }
         });
         panel.addMouseMotionListener(new  MouseMotionAdapter() {
@@ -59,11 +75,20 @@ public class Controller2D {
         panel.getRaster().clear();
         LineRasterizer lineRasterizer =
                 new LineRasterizerTrivial(panel.getRaster());
+        for (Line line : lines) {
+            lineRasterizer.rasterize(
+                    line.getStart().getX(),
+                    line.getStart().getY(),
+                    line.getEnd().getX(),
+                    line.getEnd().getY()
+            );
+        }
+
         LineRasterizer lineRasterizerAligned =
                 new LineRasterizerAligned(panel.getRaster());
         if (drawing) {
-            lineRasterizer.rasterize(startX,startY,endX, endY);
-        } //else if (drawing &&  )
+            lineRasterizer.rasterize(startX, startY, endX, endY);
+        }
         panel.repaint();
     }
 }
