@@ -13,6 +13,7 @@ import geometry.Polygon;
 import rasterize.LineRasterizer;
 import rasterize.LineRasterizerAligned;
 import rasterize.LineRasterizerTrivial;
+import rasterize.PolygonRasterizer;
 import view.Panel;
 import view.Toolbar;
 
@@ -176,8 +177,8 @@ public class Controller2D {
     private void drawScene() {
         panel.getRaster().clear();
 
-        LineRasterizer lineRasterizer =
-                new LineRasterizerTrivial(panel.getRaster());
+        LineRasterizer lineRasterizer = new LineRasterizerTrivial(panel.getRaster());
+        PolygonRasterizer polygonRasterizer = new PolygonRasterizer(panel.getRaster());
 
         for (Line line : lines) {
             lineRasterizer.rasterize(
@@ -186,6 +187,9 @@ public class Controller2D {
                     line.getEnd().getX(),
                     line.getEnd().getY()
             );
+        }
+        for (Polygon polygon : polygons) {
+            polygonRasterizer.rasterize(polygon, true);
         }
 
         if (drawing) {
@@ -203,51 +207,16 @@ public class Controller2D {
             }
         }
 
-        for (Polygon polygon : polygons) {
-            drawPolygon(polygon, true);
-        }
-
         if (activeTool == Tool.POLYGON && currentPolygon != null) {
-            drawPolygon(currentPolygon, false);
+            polygonRasterizer.rasterize(
+                    currentPolygon,
+                    false,
+                    new Point(mouseX, mouseY)
+            );
         }
 
         panel.repaint();
     }
 
-    private void drawPolygon(Polygon polygon, boolean closed) {
-        LineRasterizer lineRasterizer =
-                new LineRasterizerTrivial(panel.getRaster());
-
-        int count = polygon.getPointCount();
-
-        for (int i = 0; i < count - 1; i++) {
-            Point a = polygon.getPoint(i);
-            Point b = polygon.getPoint(i + 1);
-
-            lineRasterizer.rasterize(
-                    a.getX(), a.getY(),
-                    b.getX(), b.getY()
-            );
-        }
-
-        if (closed && count >= 3) {
-            Point first = polygon.getPoint(0);
-            Point last = polygon.getPoint(count - 1);
-
-            lineRasterizer.rasterize(
-                    last.getX(), last.getY(),
-                    first.getX(), first.getY()
-            );
-        }
-
-        if (!closed && count > 0) {
-            Point last = polygon.getPoint(count - 1);
-
-            lineRasterizer.rasterize(
-                    last.getX(), last.getY(),
-                    mouseX, mouseY
-            );
-        }
-    }
 }
 
