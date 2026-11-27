@@ -6,13 +6,19 @@ import java.awt.*;
 public class Window extends JFrame {
 
     private final Panel panel;
+    private final Toolbar toolbar;
 
     public Window(int width, int height) {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setTitle("Rasterization 101");
+        setLayout(new BorderLayout());
 
         panel = new Panel(width, height);
-        add(panel);
+        toolbar = new Toolbar();
+
+        add(toolbar, BorderLayout.NORTH);
+        add(panel, BorderLayout.CENTER);
+
         pack();
 
         setLocationRelativeTo(null);
@@ -24,5 +30,8 @@ public class Window extends JFrame {
 
     public Panel getPanel() {
         return panel;
+    }
+    public Toolbar getToolbar() {
+        return toolbar;
     }
 }

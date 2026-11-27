@@ -25,6 +25,10 @@ public class Polygon {
         return points.get(index);
     }
 
+    public List<Point> getPoints() {
+        return points;
+    }
+
     public int getPointCount() {
         return points.size();
     }
