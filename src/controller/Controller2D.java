@@ -31,9 +31,10 @@ public class Controller2D {
     private boolean polygonPointDrawing = false;
     private int mouseX, mouseY;
 
-    private final List<Point> fillPixels = new ArrayList<>();
+    private final List<Point> borderFillPixels = new ArrayList<>();
+    private final List<Point> backgroundFillPixels = new ArrayList<>();
     private static final int BOUNDARY_COLOR = 0xFFFFFF;
-    private static final int BACKGROUND_COLOR = 0x0000FF;
+    private static final int BACKGROUND_FILL_COLOR = 0x0000FF;
     private static final int FILL_COLOR = 0xFF0000;
 
     public Controller2D(Panel panel, Toolbar toolbar) {
@@ -120,7 +121,7 @@ public class Controller2D {
                     if (e.getButton() == MouseEvent.BUTTON1) {
                         SeedFillRasterizer seedFillRasterizer = new SeedFillRasterizer(panel.getRaster());
 
-                        fillPixels.addAll(seedFillRasterizer.fill(e.getX(), e.getY(), BOUNDARY_COLOR, FILL_COLOR));
+                        borderFillPixels.addAll(seedFillRasterizer.fill(e.getX(), e.getY(), BOUNDARY_COLOR, FILL_COLOR));
 
                         drawScene();
                     }
@@ -130,7 +131,7 @@ public class Controller2D {
                     if (e.getButton() == MouseEvent.BUTTON1) {
                         SeedFillRasterizer seedFillRasterizer = new SeedFillRasterizer(panel.getRaster());
 
-                        fillPixels.addAll(seedFillRasterizer.fillBackground(e.getX(), e.getY(), BACKGROUND_COLOR));
+                        backgroundFillPixels.addAll(seedFillRasterizer.fillBackground(e.getX(), e.getY(), BACKGROUND_FILL_COLOR));
 
                         drawScene();
                     }
@@ -217,8 +218,12 @@ public class Controller2D {
     private void drawScene() {
         panel.getRaster().clear();
 
-        for (Point point : fillPixels) {
+        for (Point point : borderFillPixels) {
             panel.getRaster().setPixel(point.getX(), point.getY(), FILL_COLOR);
+        }
+
+        for (Point point : backgroundFillPixels) {
+            panel.getRaster().setPixel(point.getX(), point.getY(), BACKGROUND_FILL_COLOR);
         }
 
         LineRasterizer lineRasterizer = new LineRasterizerTrivial(panel.getRaster());
