@@ -123,19 +123,19 @@ public class Controller2D {
                     endX = e.getX();
                     endY = e.getY();
 
-                    Point start = new Point(startX, startY);
-
                     if (e.isShiftDown()) {
-                        int dx = endX - startX;
-                        int dy = endY - startY;
+                        LineRasterizerAligned alignedRasterizer =
+                                new LineRasterizerAligned(panel.getRaster());
 
-                        if (Math.abs(dx) > Math.abs(dy)) {
-                            endY = startY;
-                        } else {
-                            endX = startX;
-                        }
+                        Point alignedPoint = alignedRasterizer.alignPoint(
+                                startX, startY, endX, endY
+                        );
+
+                        endX = alignedPoint.getX();
+                        endY = alignedPoint.getY();
                     }
 
+                    Point start = new Point(startX, startY);
                     Point end = new Point(endX, endY);
 
                     Line line = new Line(start, end);
