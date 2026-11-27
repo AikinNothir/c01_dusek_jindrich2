@@ -1,11 +1,4 @@
-
 package controller;
-
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseMotionAdapter;
-import java.util.ArrayList;
-import java.util.List;
 
 import geometry.Line;
 import geometry.Point;
@@ -17,27 +10,24 @@ import rasterize.PolygonRasterizer;
 import view.Panel;
 import view.Toolbar;
 
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
+import java.util.ArrayList;
+import java.util.List;
+
 public class Controller2D {
 
-    private enum Tool {
-        LINE,
-        POLYGON,
-        FILL
-    }
-
     private final Panel panel;
+    private final List<Line> lines = new ArrayList<>();
+    private final List<Polygon> polygons = new ArrayList<>();
     private Tool activeTool = Tool.LINE;
-
     private int startX, startY;
     private int endX, endY;
     private boolean drawing = false;
     private boolean alignedDrawing = false;
-    private final List<Line> lines = new ArrayList<>();
-
-    private final List<Polygon> polygons = new ArrayList<>();
     private Polygon currentPolygon = null;
     private int mouseX, mouseY;
-
     public Controller2D(Panel panel, Toolbar toolbar) {
         this.panel = panel;
 
@@ -85,7 +75,7 @@ public class Controller2D {
                         drawing = true;
                         drawScene();
                     }
-                }  else if (activeTool == Tool.POLYGON) {
+                } else if (activeTool == Tool.POLYGON) {
 
                     if (e.getButton() == MouseEvent.BUTTON1) {
                         if (currentPolygon == null) {
@@ -96,10 +86,9 @@ public class Controller2D {
                                 new Point(e.getX(), e.getY())
 
                         );
-                        System.out.println("Point set at:" + e.getX() + "," + e.getY() );
+                        System.out.println("Point set at:" + e.getX() + "," + e.getY());
                         drawScene();
-                    }
-                    else if (e.getButton() == MouseEvent.BUTTON3) {
+                    } else if (e.getButton() == MouseEvent.BUTTON3) {
                         if (currentPolygon != null) {
 
                             if (currentPolygon.getPointCount() >= 3) {
@@ -162,6 +151,7 @@ public class Controller2D {
 
                 drawScene();
             }
+
             @Override
             public void mouseMoved(MouseEvent e) {
                 mouseX = e.getX();
@@ -216,6 +206,12 @@ public class Controller2D {
         }
 
         panel.repaint();
+    }
+
+    private enum Tool {
+        LINE,
+        POLYGON,
+        FILL
     }
 
 }

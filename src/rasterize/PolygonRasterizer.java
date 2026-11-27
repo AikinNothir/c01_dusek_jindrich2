@@ -20,6 +20,13 @@ public class PolygonRasterizer {
         int count = polygon.getPointCount();
 
         if (count < 2) {
+            if (!closed && count == 1 && cursor != null) {
+                Point first = polygon.getPoint(0);
+                lineRasterizer.rasterize(
+                        first.getX(), first.getY(),
+                        cursor.getX(), cursor.getY()
+                );
+            }
             return;
         }
 
@@ -33,22 +40,23 @@ public class PolygonRasterizer {
             );
         }
 
-        if (closed && count >= 3) {
-            Point first = polygon.getPoint(0);
-            Point last = polygon.getPoint(count - 1);
+        Point first = polygon.getPoint(0);
+        Point last = polygon.getPoint(count - 1);
 
+        if (closed) {
             lineRasterizer.rasterize(
                     last.getX(), last.getY(),
                     first.getX(), first.getY()
             );
-        }
-
-        if (!closed && cursor != null) {
-            Point last = polygon.getPoint(count - 1);
-
+        } else if (cursor != null) {
             lineRasterizer.rasterize(
                     last.getX(), last.getY(),
                     cursor.getX(), cursor.getY()
+            );
+
+            lineRasterizer.rasterize(
+                    cursor.getX(), cursor.getY(),
+                    first.getX(), first.getY()
             );
         }
     }

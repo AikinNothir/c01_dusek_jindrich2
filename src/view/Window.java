@@ -31,6 +31,7 @@ public class Window extends JFrame {
     public Panel getPanel() {
         return panel;
     }
+
     public Toolbar getToolbar() {
         return toolbar;
     }
