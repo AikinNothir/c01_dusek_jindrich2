@@ -12,12 +12,12 @@ public class RasterBufferedImage implements Raster {
 
     //get colour of pixel
     @Override
-    public void getPixel(int x, int y) {
+    public int getPixel(int x, int y) {
         if (x < 0 || y < 0 || x >= getWidth() || y >= getHeight()) {
-            return;
+            return -1;
         }
 
-        return image.setRGB(x, y) & 0xFFFFFF;
+        return image.getRGB(x, y) & 0xFFFFFF;
     }
 
     //set colour of pixel
