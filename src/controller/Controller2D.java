@@ -31,7 +31,7 @@ public class Controller2D {
     private boolean polygonPointDrawing = false;
     private int mouseX, mouseY;
 
-    private final List<Point> fillSeeds = new ArrayList<>();
+    private final List<Point> fillPixels = new ArrayList<>();
     private static final int BOUNDARY_COLOR = 0xFFFFFF;
     private static final int FILL_COLOR = 0xFF0000;
 
@@ -110,7 +110,10 @@ public class Controller2D {
                     }
                 } else if (activeTool == Tool.FILL) {
                     if (e.getButton() == MouseEvent.BUTTON1) {
-                        fillSeeds.add(new Point(e.getX(), e.getY()));
+                        SeedFillRasterizer seedFillRasterizer = new SeedFillRasterizer(panel.getRaster());
+
+                        fillPixels.addAll(seedFillRasterizer.fill(e.getX(), e.getY(), BOUNDARY_COLOR, FILL_COLOR));
+
                         drawScene();
                     }
                 }
@@ -196,17 +199,15 @@ public class Controller2D {
     private void drawScene() {
         panel.getRaster().clear();
 
-        LineRasterizer lineRasterizer = new LineRasterizerTrivial(panel.getRaster());
+        for (Point point : fillPixels) {
+            panel.getRaster().setPixel(point.getX(), point.getY(), FILL_COLOR);
+        }
 
+        LineRasterizer lineRasterizer = new LineRasterizerTrivial(panel.getRaster());
         PolygonRasterizer polygonRasterizer = new PolygonRasterizer(panel.getRaster());
 
         for (Line line : lines) {
-            lineRasterizer.rasterize(
-                    line.getStart().getX(),
-                    line.getStart().getY(),
-                    line.getEnd().getX(),
-                    line.getEnd().getY()
-            );
+            lineRasterizer.rasterize(line.getStart().getX(), line.getStart().getY(), line.getEnd().getX(), line.getEnd().getY());
         }
 
         for (Polygon polygon : polygons) {
@@ -231,14 +232,6 @@ public class Controller2D {
 
         SeedFillRasterizer seedFillRasterizer = new SeedFillRasterizer(panel.getRaster());
 
-        for (Point seed : fillSeeds) {
-            seedFillRasterizer.fill(
-                    seed.getX(),
-                    seed.getY(),
-                    BOUNDARY_COLOR,
-                    FILL_COLOR
-            );
-        }
 
         panel.repaint();
     }

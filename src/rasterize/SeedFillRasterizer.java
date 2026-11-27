@@ -3,43 +3,69 @@ package rasterize;
 import geometry.Point;
 import raster.Raster;
 
+import java.util.ArrayList;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Queue;
 
 public class SeedFillRasterizer {
 
-    private Raster raster;
+    private final Raster raster;
 
     public SeedFillRasterizer(Raster raster) {
         this.raster = raster;
     }
 
-    public void fill(int x, int y, int boundaryColor, int fillColor) {
+    public List<Point> fill(int x, int y, int boundaryColor, int fillColor) {
         Queue<Point> queue = new LinkedList<>();
+        List<Point> filledPixels = new ArrayList<>();
+
+        if (x < 0 || y < 0 || x >= raster.getWidth() || y >= raster.getHeight()) {
+            return filledPixels;
+        }
+
+        int startColor = raster.getPixel(x, y);
+
+        if (startColor == boundaryColor || startColor == fillColor) {
+            return filledPixels;
+        }
 
         queue.add(new Point(x, y));
-
+        raster.setPixel(x, y, fillColor);
+        filledPixels.add(new Point(x, y));
 
         while (!queue.isEmpty()) {
             Point point = queue.poll();
-            //border check
-            if (point.getX() < 0 || point.getY() < 0 ||
-                    point.getX() >= raster.getWidth() ||
-                    point.getY() >= raster.getHeight()) {
-                continue;
+
+            int[][] directions = {
+                    {1, 0},
+                    {0, 1},
+                    {-1, 0},
+                    {0, -1}
+            };
+
+            for (int[] direction : directions) {
+                int nextX = point.getX() + direction[0];
+                int nextY = point.getY() + direction[1];
+
+                if (nextX < 0 || nextY < 0 ||
+                        nextX >= raster.getWidth() ||
+                        nextY >= raster.getHeight()) {
+                    continue;
+                }
+
+                int color = raster.getPixel(nextX, nextY);
+
+                if (color != boundaryColor && color != fillColor) {
+                    raster.setPixel(nextX, nextY, fillColor);
+
+                    Point nextPoint = new Point(nextX, nextY);
+                    queue.add(nextPoint);
+                    filledPixels.add(nextPoint);
+                }
             }
-            int color = raster.getPixel(point.getX(), point.getY());
-
-            //adding neighbour pixels 4-way
-            if (color != fillColor && color != boundaryColor) {
-                raster.setPixel(point.getX(), point.getY(), fillColor);
-                queue.add(new Point(point.getX()+1, point.getY()));
-                queue.add(new Point(point.getX(), point.getY()+1));
-                queue.add(new Point(point.getX()-1, point.getY()));
-                queue.add(new Point(point.getX(), point.getY()-1));
-
-            }
-
         }
+
+        return filledPixels;
     }
 }
