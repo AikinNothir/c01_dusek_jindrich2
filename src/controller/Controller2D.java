@@ -1,8 +1,6 @@
 package controller;
 
-import geometry.Line;
-import geometry.Point;
-import geometry.Polygon;
+import geometry.*;
 import rasterize.*;
 import view.Panel;
 import view.Toolbar;
@@ -15,9 +13,10 @@ import java.util.List;
 
 public class Controller2D {
 
-    private enum Tool {LINE, POLYGON, BORDERFILL, BACKGROUNDFILL, SCANLINEFILL}
+    private enum Tool {LINE, POLYGON, BORDERFILL, BACKGROUNDFILL, SCANLINEFILL, CLIPPING}
 
     private final Panel panel;
+
     private Tool activeTool = Tool.LINE;
 
     private int startX, startY;
@@ -38,6 +37,17 @@ public class Controller2D {
     private static final int BOUNDARY_COLOR = 0xFFFFFF;
     private static final int BACKGROUND_FILL_COLOR = 0x0000FF;
     private static final int FILL_COLOR = 0xFF0000;
+
+    //attributes for clipping
+    private boolean clippingDrawing = false;
+    private boolean clippingRectangleSet = false;
+
+    private int clipStartX;
+    private int clipStartY;
+    private int clipEndX;
+    private int clipEndY;
+
+    private final CohenSutherland clipper = new CohenSutherland();
 
     public Controller2D(Panel panel, Toolbar toolbar) {
         this.panel = panel;
@@ -82,6 +92,15 @@ public class Controller2D {
             activeTool = Tool.SCANLINEFILL;
             drawing = false;
             polygonPointDrawing = false;
+            drawScene();
+        });
+
+        toolbar.getClippingButton().addActionListener(e -> {
+            activeTool = Tool.CLIPPING;
+            drawing = false;
+            polygonPointDrawing = false;
+            clippingDrawing = false;
+            clippingRectangleSet = false;
             drawScene();
         });
     }
@@ -158,10 +177,37 @@ public class Controller2D {
                         drawScene();
                     }
                 }
+
+                else if (activeTool == Tool.CLIPPING) {
+                    if (e.getButton() == MouseEvent.BUTTON1) {
+                        clipStartX = e.getX();
+                        clipStartY = e.getY();
+                        clipEndX = clipStartX;
+                        clipEndY = clipStartY;
+
+                        clippingDrawing = true;
+                        clippingRectangleSet = false;
+
+                        drawScene();
+                    }
+                }
             }
 
             @Override
             public void mouseReleased(MouseEvent e) {
+                if (activeTool == Tool.CLIPPING && clippingDrawing &&
+                        e.getButton() == MouseEvent.BUTTON1) {
+
+                    clipEndX = e.getX();
+                    clipEndY = e.getY();
+
+                    clippingDrawing = false;
+                    clippingRectangleSet = true;
+
+                    drawScene();
+                    return;
+                }
+
                 if (activeTool == Tool.POLYGON && e.getButton() == MouseEvent.BUTTON1 && polygonPointDrawing) {
 
                     currentPolygon.addPoint(new Point(e.getX(), e.getY()));
@@ -212,9 +258,17 @@ public class Controller2D {
                     return;
                 }
 
+                if (activeTool == Tool.CLIPPING && clippingDrawing) {
+                    clipEndX = e.getX();
+                    clipEndY = e.getY();
+                    drawScene();
+                    return;
+                }
+
                 if (activeTool != Tool.LINE || !drawing) {
                     return;
                 }
+
 
                 endX = e.getX();
                 endY = e.getY();
@@ -222,6 +276,7 @@ public class Controller2D {
                 alignedDrawing = e.isShiftDown();
 
                 drawScene();
+
             }
 
             @Override
@@ -257,7 +312,30 @@ public class Controller2D {
         }
 
         for (Line line : lines) {
-            lineRasterizer.rasterize(line.getStart().getX(), line.getStart().getY(), line.getEnd().getX(), line.getEnd().getY());
+            if (activeTool == Tool.CLIPPING && clippingRectangleSet) {
+                int minX = Math.min(clipStartX, clipEndX);
+                int minY = Math.min(clipStartY, clipEndY);
+                int maxX = Math.max(clipStartX, clipEndX);
+                int maxY = Math.max(clipStartY, clipEndY);
+
+                Line clippedLine = clipper.clip(line, minX, minY, maxX, maxY);
+
+                if (clippedLine != null) {
+                    lineRasterizer.rasterize(
+                            clippedLine.getStart().getX(),
+                            clippedLine.getStart().getY(),
+                            clippedLine.getEnd().getX(),
+                            clippedLine.getEnd().getY()
+                    );
+                }
+            } else {
+                lineRasterizer.rasterize(
+                        line.getStart().getX(),
+                        line.getStart().getY(),
+                        line.getEnd().getX(),
+                        line.getEnd().getY()
+                );
+            }
         }
 
         for (Polygon polygon : polygons) {
@@ -280,6 +358,18 @@ public class Controller2D {
             Point cursor = polygonPointDrawing ? new Point(mouseX, mouseY) : null;
 
             polygonRasterizer.rasterize(currentPolygon, false, cursor);
+        }
+
+        if (activeTool == Tool.CLIPPING && (clippingDrawing || clippingRectangleSet)) {
+            int minX = Math.min(clipStartX, clipEndX);
+            int minY = Math.min(clipStartY, clipEndY);
+            int maxX = Math.max(clipStartX, clipEndX);
+            int maxY = Math.max(clipStartY, clipEndY);
+
+            lineRasterizer.rasterize(minX, minY, maxX, minY);
+            lineRasterizer.rasterize(maxX, minY, maxX, maxY);
+            lineRasterizer.rasterize(maxX, maxY, minX, maxY);
+            lineRasterizer.rasterize(minX, maxY, minX, minY);
         }
 
         panel.repaint();

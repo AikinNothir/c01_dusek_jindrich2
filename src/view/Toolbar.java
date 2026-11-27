@@ -10,6 +10,7 @@ public class Toolbar extends JPanel {
     private final JToggleButton borderFillButton;
     private final JToggleButton backgroundFillButton;
     private final JToggleButton scanlineButton;
+    private final JToggleButton clippingButton;
 
     public Toolbar() {
         setLayout(new FlowLayout(FlowLayout.LEFT));
@@ -21,12 +22,14 @@ public class Toolbar extends JPanel {
         borderFillButton = new JToggleButton("BorderFill");
         backgroundFillButton = new JToggleButton("BackgroundFill");
         scanlineButton = new JToggleButton("ScanlineFill");
+        clippingButton = new JToggleButton("Clipping");
 
         buttonGroup.add(lineButton);
         buttonGroup.add(polygonButton);
         buttonGroup.add(borderFillButton);
         buttonGroup.add(backgroundFillButton);
         buttonGroup.add(scanlineButton);
+        buttonGroup.add(clippingButton);
 
         lineButton.setSelected(true);
 
@@ -35,6 +38,7 @@ public class Toolbar extends JPanel {
         add(borderFillButton);
         add(backgroundFillButton);
         add(scanlineButton);
+        add(clippingButton);
     }
 
     public JToggleButton getLineButton() {
@@ -55,5 +59,9 @@ public class Toolbar extends JPanel {
 
     public JToggleButton getScanlineButton() {
         return scanlineButton;
+    }
+
+    public JToggleButton getClippingButton() {
+        return clippingButton;
     }
 }
