@@ -7,7 +7,8 @@ public class Toolbar extends JPanel {
 
     private final JToggleButton lineButton;
     private final JToggleButton polygonButton;
-    private final JToggleButton fillButton;
+    private final JToggleButton borderFillButton;
+    private final JToggleButton backgroundFillButton;
 
     public Toolbar() {
         setLayout(new FlowLayout(FlowLayout.LEFT));
@@ -16,17 +17,20 @@ public class Toolbar extends JPanel {
 
         lineButton = new JToggleButton("Line");
         polygonButton = new JToggleButton("Polygon");
-        fillButton = new JToggleButton("Fill");
+        borderFillButton = new JToggleButton("BorderFill");
+        backgroundFillButton = new JToggleButton("BackgroundFill");
 
         buttonGroup.add(lineButton);
         buttonGroup.add(polygonButton);
-        buttonGroup.add(fillButton);
+        buttonGroup.add(borderFillButton);
+        buttonGroup.add(backgroundFillButton);
 
         lineButton.setSelected(true);
 
         add(lineButton);
         add(polygonButton);
-        add(fillButton);
+        add(borderFillButton);
+        add(backgroundFillButton);
     }
 
     public JToggleButton getLineButton() {
@@ -37,7 +41,11 @@ public class Toolbar extends JPanel {
         return polygonButton;
     }
 
-    public JToggleButton getFillButton() {
-        return fillButton;
+    public JToggleButton getBorderFillButton() {
+        return borderFillButton;
+    }
+
+    public JToggleButton getBackgroundFillButton() {
+        return backgroundFillButton;
     }
 }

@@ -15,7 +15,7 @@ import java.util.List;
 
 public class Controller2D {
 
-    private enum Tool {LINE, POLYGON, FILL}
+    private enum Tool {LINE, POLYGON, BORDERFILL, BACKGROUNDFILL}
 
     private final Panel panel;
     private Tool activeTool = Tool.LINE;
@@ -33,6 +33,7 @@ public class Controller2D {
 
     private final List<Point> fillPixels = new ArrayList<>();
     private static final int BOUNDARY_COLOR = 0xFFFFFF;
+    private static final int BACKGROUND_COLOR = 0x0000FF;
     private static final int FILL_COLOR = 0xFF0000;
 
     public Controller2D(Panel panel, Toolbar toolbar) {
@@ -60,8 +61,15 @@ public class Controller2D {
             drawScene();
         });
 
-        toolbar.getFillButton().addActionListener(e -> {
-            activeTool = Tool.FILL;
+        toolbar.getBorderFillButton().addActionListener(e -> {
+            activeTool = Tool.BORDERFILL;
+            drawing = false;
+            polygonPointDrawing = false;
+            drawScene();
+        });
+
+        toolbar.getBackgroundFillButton().addActionListener(e -> {
+            activeTool = Tool.BACKGROUNDFILL;
             drawing = false;
             polygonPointDrawing = false;
             drawScene();
@@ -108,11 +116,21 @@ public class Controller2D {
                             drawScene();
                         }
                     }
-                } else if (activeTool == Tool.FILL) {
+                } else if (activeTool == Tool.BORDERFILL) {
                     if (e.getButton() == MouseEvent.BUTTON1) {
                         SeedFillRasterizer seedFillRasterizer = new SeedFillRasterizer(panel.getRaster());
 
                         fillPixels.addAll(seedFillRasterizer.fill(e.getX(), e.getY(), BOUNDARY_COLOR, FILL_COLOR));
+
+                        drawScene();
+                    }
+                }
+
+                else if (activeTool == Tool.BACKGROUNDFILL) {
+                    if (e.getButton() == MouseEvent.BUTTON1) {
+                        SeedFillRasterizer seedFillRasterizer = new SeedFillRasterizer(panel.getRaster());
+
+                        fillPixels.addAll(seedFillRasterizer.fillBackground(e.getX(), e.getY(), BACKGROUND_COLOR));
 
                         drawScene();
                     }
