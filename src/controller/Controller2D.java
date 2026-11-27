@@ -125,9 +125,7 @@ public class Controller2D {
 
                         drawScene();
                     }
-                }
-
-                else if (activeTool == Tool.BACKGROUNDFILL) {
+                } else if (activeTool == Tool.BACKGROUNDFILL) {
                     if (e.getButton() == MouseEvent.BUTTON1) {
                         SeedFillRasterizer seedFillRasterizer = new SeedFillRasterizer(panel.getRaster());
 
@@ -218,10 +216,10 @@ public class Controller2D {
     private void drawScene() {
         panel.getRaster().clear();
 
+        //pixels from filling
         for (Point point : borderFillPixels) {
             panel.getRaster().setPixel(point.getX(), point.getY(), FILL_COLOR);
         }
-
         for (Point point : backgroundFillPixels) {
             panel.getRaster().setPixel(point.getX(), point.getY(), BACKGROUND_FILL_COLOR);
         }
@@ -252,9 +250,6 @@ public class Controller2D {
 
             polygonRasterizer.rasterize(currentPolygon, false, cursor);
         }
-
-        SeedFillRasterizer seedFillRasterizer = new SeedFillRasterizer(panel.getRaster());
-
 
         panel.repaint();
     }

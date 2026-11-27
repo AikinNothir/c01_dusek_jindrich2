@@ -2,8 +2,6 @@ package rasterize;
 
 import raster.Raster;
 
-import javax.swing.*;
-
 public class LineRasterizerTrivial extends LineRasterizer {
 
     public LineRasterizerTrivial(Raster raster) {
