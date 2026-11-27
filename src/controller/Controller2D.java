@@ -18,16 +18,22 @@ import java.util.List;
 
 public class Controller2D {
 
+    private enum Tool {LINE, POLYGON, FILL}
+
     private final Panel panel;
-    private final List<Line> lines = new ArrayList<>();
-    private final List<Polygon> polygons = new ArrayList<>();
     private Tool activeTool = Tool.LINE;
+
     private int startX, startY;
     private int endX, endY;
     private boolean drawing = false;
     private boolean alignedDrawing = false;
+    private final List<Line> lines = new ArrayList<>();
+
+    private final List<Polygon> polygons = new ArrayList<>();
     private Polygon currentPolygon = null;
+    private boolean polygonPointDrawing = false;
     private int mouseX, mouseY;
+
     public Controller2D(Panel panel, Toolbar toolbar) {
         this.panel = panel;
 
@@ -40,21 +46,21 @@ public class Controller2D {
         toolbar.getLineButton().addActionListener(e -> {
             activeTool = Tool.LINE;
             drawing = false;
-            System.out.println("Line");
+            polygonPointDrawing = false;
             drawScene();
         });
 
         toolbar.getPolygonButton().addActionListener(e -> {
             activeTool = Tool.POLYGON;
             drawing = false;
-            System.out.println("Polygon");
+            polygonPointDrawing = false;
             drawScene();
         });
 
         toolbar.getFillButton().addActionListener(e -> {
             activeTool = Tool.FILL;
             drawing = false;
-            System.out.println("Fill");
+            polygonPointDrawing = false;
             drawScene();
         });
     }
@@ -76,21 +82,20 @@ public class Controller2D {
                         drawScene();
                     }
                 } else if (activeTool == Tool.POLYGON) {
-
                     if (e.getButton() == MouseEvent.BUTTON1) {
                         if (currentPolygon == null) {
                             currentPolygon = new Polygon();
                         }
 
-                        currentPolygon.addPoint(
-                                new Point(e.getX(), e.getY())
-
-                        );
-                        System.out.println("Point set at:" + e.getX() + "," + e.getY());
+                        mouseX = e.getX();
+                        mouseY = e.getY();
+                        polygonPointDrawing = true;
                         drawScene();
-                    } else if (e.getButton() == MouseEvent.BUTTON3) {
-                        if (currentPolygon != null) {
 
+                    } else if (e.getButton() == MouseEvent.BUTTON3) {
+                        polygonPointDrawing = false;
+
+                        if (currentPolygon != null) {
                             if (currentPolygon.getPointCount() >= 3) {
                                 polygons.add(currentPolygon);
                             }
@@ -104,6 +109,17 @@ public class Controller2D {
 
             @Override
             public void mouseReleased(MouseEvent e) {
+                if (activeTool == Tool.POLYGON && e.getButton() == MouseEvent.BUTTON1 && polygonPointDrawing) {
+
+                    currentPolygon.addPoint(new Point(e.getX(), e.getY()));
+
+                    mouseX = e.getX();
+                    mouseY = e.getY();
+                    polygonPointDrawing = false;
+                    drawScene();
+                    return;
+                }
+
                 if (activeTool != Tool.LINE || !drawing) {
                     return;
                 }
@@ -113,12 +129,9 @@ public class Controller2D {
                     endY = e.getY();
 
                     if (e.isShiftDown()) {
-                        LineRasterizerAligned alignedRasterizer =
-                                new LineRasterizerAligned(panel.getRaster());
+                        LineRasterizerAligned alignedRasterizer = new LineRasterizerAligned(panel.getRaster());
 
-                        Point alignedPoint = alignedRasterizer.alignPoint(
-                                startX, startY, endX, endY
-                        );
+                        Point alignedPoint = alignedRasterizer.alignPoint(startX, startY, endX, endY);
 
                         endX = alignedPoint.getX();
                         endY = alignedPoint.getY();
@@ -127,8 +140,7 @@ public class Controller2D {
                     Point start = new Point(startX, startY);
                     Point end = new Point(endX, endY);
 
-                    Line line = new Line(start, end);
-                    lines.add(line);
+                    lines.add(new Line(start, end));
 
                     drawing = false;
                     drawScene();
@@ -140,6 +152,13 @@ public class Controller2D {
 
             @Override
             public void mouseDragged(MouseEvent e) {
+                if (activeTool == Tool.POLYGON && polygonPointDrawing) {
+                    mouseX = e.getX();
+                    mouseY = e.getY();
+                    drawScene();
+                    return;
+                }
+
                 if (activeTool != Tool.LINE || !drawing) {
                     return;
                 }
@@ -157,7 +176,7 @@ public class Controller2D {
                 mouseX = e.getX();
                 mouseY = e.getY();
 
-                if (activeTool == Tool.POLYGON) {
+                if (activeTool == Tool.POLYGON && currentPolygon != null) {
                     drawScene();
                 }
             }
@@ -168,6 +187,7 @@ public class Controller2D {
         panel.getRaster().clear();
 
         LineRasterizer lineRasterizer = new LineRasterizerTrivial(panel.getRaster());
+
         PolygonRasterizer polygonRasterizer = new PolygonRasterizer(panel.getRaster());
 
         for (Line line : lines) {
@@ -178,41 +198,27 @@ public class Controller2D {
                     line.getEnd().getY()
             );
         }
+
         for (Polygon polygon : polygons) {
             polygonRasterizer.rasterize(polygon, true);
         }
 
         if (drawing) {
             if (alignedDrawing) {
-                LineRasterizer lineRasterizerAligned =
-                        new LineRasterizerAligned(panel.getRaster());
+                LineRasterizer lineRasterizerAligned = new LineRasterizerAligned(panel.getRaster());
 
-                lineRasterizerAligned.rasterize(
-                        startX, startY, endX, endY
-                );
+                lineRasterizerAligned.rasterize(startX, startY, endX, endY);
             } else {
-                lineRasterizer.rasterize(
-                        startX, startY, endX, endY
-                );
+                lineRasterizer.rasterize(startX, startY, endX, endY);
             }
         }
 
         if (activeTool == Tool.POLYGON && currentPolygon != null) {
-            polygonRasterizer.rasterize(
-                    currentPolygon,
-                    false,
-                    new Point(mouseX, mouseY)
-            );
+            Point cursor = polygonPointDrawing ? new Point(mouseX, mouseY) : null;
+
+            polygonRasterizer.rasterize(currentPolygon, false, cursor);
         }
 
         panel.repaint();
     }
-
-    private enum Tool {
-        LINE,
-        POLYGON,
-        FILL
-    }
-
 }
-
