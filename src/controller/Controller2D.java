@@ -15,7 +15,7 @@ import java.util.List;
 
 public class Controller2D {
 
-    private enum Tool {LINE, POLYGON, BORDERFILL, BACKGROUNDFILL}
+    private enum Tool {LINE, POLYGON, BORDERFILL, BACKGROUNDFILL, SCANLINEFILL}
 
     private final Panel panel;
     private Tool activeTool = Tool.LINE;
@@ -24,9 +24,11 @@ public class Controller2D {
     private int endX, endY;
     private boolean drawing = false;
     private boolean alignedDrawing = false;
-    private final List<Line> lines = new ArrayList<>();
 
+    private final List<Line> lines = new ArrayList<>();
     private final List<Polygon> polygons = new ArrayList<>();
+    private final List<Polygon> scanlineFilledPolygons = new ArrayList<>();
+
     private Polygon currentPolygon = null;
     private boolean polygonPointDrawing = false;
     private int mouseX, mouseY;
@@ -71,6 +73,13 @@ public class Controller2D {
 
         toolbar.getBackgroundFillButton().addActionListener(e -> {
             activeTool = Tool.BACKGROUNDFILL;
+            drawing = false;
+            polygonPointDrawing = false;
+            drawScene();
+        });
+
+        toolbar.getScanlineButton().addActionListener(e -> {
+            activeTool = Tool.SCANLINEFILL;
             drawing = false;
             polygonPointDrawing = false;
             drawScene();
@@ -130,6 +139,21 @@ public class Controller2D {
                         SeedFillRasterizer seedFillRasterizer = new SeedFillRasterizer(panel.getRaster());
 
                         backgroundFillPixels.addAll(seedFillRasterizer.fillBackground(e.getX(), e.getY(), BACKGROUND_FILL_COLOR));
+
+                        drawScene();
+                    }
+                }
+
+                else if (activeTool == Tool.SCANLINEFILL) {
+                    if (e.getButton() == MouseEvent.BUTTON1) {
+                        for (Polygon polygon : polygons) {
+                            if (isPointInsidePolygon(e.getX(), e.getY(), polygon)) {
+                                if (!scanlineFilledPolygons.contains(polygon)) {
+                                    scanlineFilledPolygons.add(polygon);
+                                }
+                                break;
+                            }
+                        }
 
                         drawScene();
                     }
@@ -226,6 +250,11 @@ public class Controller2D {
 
         LineRasterizer lineRasterizer = new LineRasterizerTrivial(panel.getRaster());
         PolygonRasterizer polygonRasterizer = new PolygonRasterizer(panel.getRaster());
+        ScanlineRasterizer scanlineRasterizer = new ScanlineRasterizer(panel.getRaster());
+
+        for (Polygon polygon : scanlineFilledPolygons) {
+            scanlineRasterizer.rasterize(polygon, FILL_COLOR);
+        }
 
         for (Line line : lines) {
             lineRasterizer.rasterize(line.getStart().getX(), line.getStart().getY(), line.getEnd().getX(), line.getEnd().getY());
@@ -234,6 +263,8 @@ public class Controller2D {
         for (Polygon polygon : polygons) {
             polygonRasterizer.rasterize(polygon, true);
         }
+
+
 
         if (drawing) {
             if (alignedDrawing) {
@@ -252,5 +283,24 @@ public class Controller2D {
         }
 
         panel.repaint();
+    }
+
+    //inside polygon check for Scanline
+    private boolean isPointInsidePolygon(int x, int y, Polygon polygon) {
+        List<Point> points = polygon.getPoints();
+        boolean inside = false;
+
+        for (int i = 0, j = points.size() - 1; i < points.size(); j = i++) {
+            Point a = points.get(i);
+            Point b = points.get(j);
+
+            if ((a.getY() > y) != (b.getY() > y) &&
+                    x < (double) (b.getX() - a.getX()) *
+                            (y - a.getY()) / (b.getY() - a.getY()) + a.getX()) {
+                inside = !inside;
+            }
+        }
+
+        return inside;
     }
 }
