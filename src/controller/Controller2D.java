@@ -3,10 +3,7 @@ package controller;
 import geometry.Line;
 import geometry.Point;
 import geometry.Polygon;
-import rasterize.LineRasterizer;
-import rasterize.LineRasterizerAligned;
-import rasterize.LineRasterizerTrivial;
-import rasterize.PolygonRasterizer;
+import rasterize.*;
 import view.Panel;
 import view.Toolbar;
 
@@ -34,6 +31,10 @@ public class Controller2D {
     private boolean polygonPointDrawing = false;
     private int mouseX, mouseY;
 
+    private final List<Point> fillSeeds = new ArrayList<>();
+    private static final int BOUNDARY_COLOR = 0xFFFF00;
+    private static final int FILL_COLOR = 0xFF0000;
+
     public Controller2D(Panel panel, Toolbar toolbar) {
         this.panel = panel;
 
@@ -42,6 +43,8 @@ public class Controller2D {
         drawScene();
     }
 
+
+    //toolbar buttons
     private void initToolbar(Toolbar toolbar) {
         toolbar.getLineButton().addActionListener(e -> {
             activeTool = Tool.LINE;
@@ -65,6 +68,7 @@ public class Controller2D {
         });
     }
 
+    //mouse events
     private void initListeners() {
         panel.addMouseListener(new MouseAdapter() {
 
@@ -103,6 +107,11 @@ public class Controller2D {
                             currentPolygon = null;
                             drawScene();
                         }
+                    }
+                } else if (activeTool == Tool.FILL) {
+                    if (e.getButton() == MouseEvent.BUTTON1) {
+                        fillSeeds.add(new Point(e.getX(), e.getY()));
+                        drawScene();
                     }
                 }
             }
@@ -183,6 +192,7 @@ public class Controller2D {
         });
     }
 
+    //rasterizing
     private void drawScene() {
         panel.getRaster().clear();
 
@@ -217,6 +227,17 @@ public class Controller2D {
             Point cursor = polygonPointDrawing ? new Point(mouseX, mouseY) : null;
 
             polygonRasterizer.rasterize(currentPolygon, false, cursor);
+        }
+
+        SeedFillRasterizer seedFillRasterizer = new SeedFillRasterizer(panel.getRaster());
+
+        for (Point seed : fillSeeds) {
+            seedFillRasterizer.fill(
+                    seed.getX(),
+                    seed.getY(),
+                    BOUNDARY_COLOR,
+                    FILL_COLOR
+            );
         }
 
         panel.repaint();
