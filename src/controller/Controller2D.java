@@ -32,7 +32,7 @@ public class Controller2D {
     private int mouseX, mouseY;
 
     private final List<Point> fillSeeds = new ArrayList<>();
-    private static final int BOUNDARY_COLOR = 0xFFFF00;
+    private static final int BOUNDARY_COLOR = 0xFFFFFF;
     private static final int FILL_COLOR = 0xFF0000;
 
     public Controller2D(Panel panel, Toolbar toolbar) {
