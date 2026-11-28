@@ -1,6 +1,8 @@
 package controller;
 
-import geometry.*;
+import geometry.Line;
+import geometry.Point;
+import geometry.Polygon;
 import rasterize.*;
 import view.Panel;
 import view.Toolbar;
@@ -8,14 +10,17 @@ import view.Toolbar;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
+import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.*;
 
 public class Controller2D {
 
     private enum Tool {LINE, POLYGON, BORDERFILL, BACKGROUNDFILL, SCANLINEFILL, CLIPPING, POLYGONCLIPPING}
 
     private final Panel panel;
+    private final Toolbar toolbar;
 
     private Tool activeTool = Tool.LINE;
 
@@ -54,10 +59,12 @@ public class Controller2D {
 
     public Controller2D(Panel panel, Toolbar toolbar) {
         this.panel = panel;
+        this.toolbar = toolbar;
         this.clippingPolygon = createClippingPolygon();
 
         initToolbar(toolbar);
         initListeners();
+        initKeyBindings();
         drawScene();
     }
 
@@ -174,9 +181,7 @@ public class Controller2D {
 
                         drawScene();
                     }
-                }
-
-                else if (activeTool == Tool.SCANLINEFILL) {
+                } else if (activeTool == Tool.SCANLINEFILL) {
                     if (e.getButton() == MouseEvent.BUTTON1) {
                         for (Polygon polygon : polygons) {
                             if (isPointInsidePolygon(e.getX(), e.getY(), polygon)) {
@@ -189,9 +194,7 @@ public class Controller2D {
 
                         drawScene();
                     }
-                }
-
-                else if (activeTool == Tool.CLIPPING) {
+                } else if (activeTool == Tool.CLIPPING) {
                     if (e.getButton() == MouseEvent.BUTTON1) {
                         clipStartX = e.getX();
                         clipStartY = e.getY();
@@ -304,6 +307,41 @@ public class Controller2D {
         });
     }
 
+    private void initKeyBindings() {
+        panel.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(KeyStroke.getKeyStroke(KeyEvent.VK_C, 0), "clearCanvas");
+
+        panel.getActionMap().put("clearCanvas", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                clearCanvas();
+            }
+        });
+    }
+
+    private void clearCanvas() {
+        lines.clear();
+        polygons.clear();
+        scanlineFilledPolygons.clear();
+
+        borderFillPixels.clear();
+        backgroundFillPixels.clear();
+
+        currentPolygon = null;
+
+        drawing = false;
+        alignedDrawing = false;
+        polygonPointDrawing = false;
+
+        clippingDrawing = false;
+        clippingRectangleSet = false;
+
+        activeTool = Tool.LINE;
+        toolbar.getLineButton().setSelected(true);
+
+        drawScene();
+    }
+
     //rasterizing
     private void drawScene() {
         panel.getRaster().clear();
@@ -316,9 +354,9 @@ public class Controller2D {
             panel.getRaster().setPixel(point.getX(), point.getY(), BACKGROUND_FILL_COLOR);
         }
 
-        LineRasterizer lineRasterizer = new LineRasterizerTrivial(panel.getRaster());
+        LineRasterizer lineRasterizer = new LineRasterizerBresenham(panel.getRaster());
         PolygonRasterizer polygonRasterizer = new PolygonRasterizer(panel.getRaster());
-        PolygonRasterizer clippingPolygonRasterizer = new PolygonRasterizer(panel.getRaster(),0x00FF00);
+        PolygonRasterizer clippingPolygonRasterizer = new PolygonRasterizer(panel.getRaster(), 0x00FF00);
         ScanlineRasterizer scanlineRasterizer = new ScanlineRasterizer(panel.getRaster());
 
         for (Polygon polygon : scanlineFilledPolygons) {
@@ -367,7 +405,6 @@ public class Controller2D {
                 polygonRasterizer.rasterize(polygon, true);
             }
         }
-
 
 
         if (drawing) {

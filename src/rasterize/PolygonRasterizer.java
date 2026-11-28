@@ -13,7 +13,7 @@ public class PolygonRasterizer {
     }
 
     public PolygonRasterizer(Raster raster, int color) {
-        this.lineRasterizer = new LineRasterizerTrivial(raster, color);
+        this.lineRasterizer = new LineRasterizerBresenham(raster, color);
     }
 
     public void rasterize(Polygon polygon, boolean closed) {
