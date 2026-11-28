@@ -318,6 +318,7 @@ public class Controller2D {
 
         LineRasterizer lineRasterizer = new LineRasterizerTrivial(panel.getRaster());
         PolygonRasterizer polygonRasterizer = new PolygonRasterizer(panel.getRaster());
+        PolygonRasterizer clippingPolygonRasterizer = new PolygonRasterizer(panel.getRaster(),0x00FF00);
         ScanlineRasterizer scanlineRasterizer = new ScanlineRasterizer(panel.getRaster());
 
         for (Polygon polygon : scanlineFilledPolygons) {
@@ -356,14 +357,14 @@ public class Controller2D {
                 Polygon clippedPolygon = polygonClipper.clip(polygon, clippingPolygon);
 
                 if (clippedPolygon.getPointCount() >= 3) {
-                    polygonRasterizer.rasterize(clippedPolygon, true);
+                    clippingPolygonRasterizer.rasterize(clippedPolygon, true);
                 }
             }
 
             polygonRasterizer.rasterize(clippingPolygon, true);
         } else {
             for (Polygon polygon : polygons) {
-                polygonRasterizer.rasterize(polygon, true);
+                clippingPolygonRasterizer.rasterize(polygon, true);
             }
         }
 

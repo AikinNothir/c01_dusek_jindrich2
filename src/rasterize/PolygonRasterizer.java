@@ -9,7 +9,11 @@ public class PolygonRasterizer {
     private final LineRasterizer lineRasterizer;
 
     public PolygonRasterizer(Raster raster) {
-        this.lineRasterizer = new LineRasterizerTrivial(raster);
+        this(raster, 0xffffff);
+    }
+
+    public PolygonRasterizer(Raster raster, int color) {
+        this.lineRasterizer = new LineRasterizerTrivial(raster, color);
     }
 
     public void rasterize(Polygon polygon, boolean closed) {
