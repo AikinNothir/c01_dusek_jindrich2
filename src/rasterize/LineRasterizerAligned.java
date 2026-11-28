@@ -9,10 +9,12 @@ public class LineRasterizerAligned extends LineRasterizer {
         super(raster);
     }
 
+    //aligning algorithm - aligning endpoint to the nearest axis-aligned or diagonal
     public Point alignPoint(int x1, int y1, int x2, int y2) {
         int dx = x2 - x1;
         int dy = y2 - y1;
 
+        //possible candidates for endpoint of an aligned line
         Point[] candidates = {
                 new Point(x2, y1),
                 new Point(x1, y2),
@@ -48,6 +50,7 @@ public class LineRasterizerAligned extends LineRasterizer {
         return dx * dx + dy * dy;
     }
 
+    //rasterize aligned line using DDA algorithm
     @Override
     public void rasterize(int x1, int y1, int x2, int y2) {
         Point end = alignPoint(x1, y1, x2, y2);

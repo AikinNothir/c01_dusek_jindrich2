@@ -140,6 +140,7 @@ public class Controller2D {
                         endY = startY;
 
                         drawing = true;
+                        alignedDrawing = false;
                         drawScene();
                     }
                 } else if (activeTool == Tool.POLYGON) {
@@ -307,6 +308,7 @@ public class Controller2D {
         });
     }
 
+    //key events
     private void initKeyBindings() {
         panel.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
                 .put(KeyStroke.getKeyStroke(KeyEvent.VK_C, 0), "clearCanvas");
@@ -319,6 +321,7 @@ public class Controller2D {
         });
     }
 
+    //clearing method
     private void clearCanvas() {
         lines.clear();
         polygons.clear();
@@ -338,6 +341,19 @@ public class Controller2D {
 
         activeTool = Tool.LINE;
         toolbar.getLineButton().setSelected(true);
+
+        startX = 0;
+        startY = 0;
+        endX = 0;
+        endY = 0;
+
+        mouseX = 0;
+        mouseY = 0;
+
+        clipStartX = 0;
+        clipStartY = 0;
+        clipEndX = 0;
+        clipEndY = 0;
 
         drawScene();
     }
@@ -457,6 +473,7 @@ public class Controller2D {
         return inside;
     }
 
+    //clipping polygon
     private Polygon createClippingPolygon() {
         Polygon polygon = new Polygon();
 

@@ -50,6 +50,7 @@ public class ScanlineRasterizer {
                 }
             }
 
+            //intersection sorting algorithm
             Collections.sort(intersections);
 
             for (int i = 0; i + 1 < intersections.size(); i += 2) {
