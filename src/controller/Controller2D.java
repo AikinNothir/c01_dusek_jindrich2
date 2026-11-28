@@ -357,14 +357,14 @@ public class Controller2D {
                 Polygon clippedPolygon = polygonClipper.clip(polygon, clippingPolygon);
 
                 if (clippedPolygon.getPointCount() >= 3) {
-                    clippingPolygonRasterizer.rasterize(clippedPolygon, true);
+                    polygonRasterizer.rasterize(clippedPolygon, true);
                 }
             }
 
-            polygonRasterizer.rasterize(clippingPolygon, true);
+            clippingPolygonRasterizer.rasterize(clippingPolygon, true);
         } else {
             for (Polygon polygon : polygons) {
-                clippingPolygonRasterizer.rasterize(polygon, true);
+                polygonRasterizer.rasterize(polygon, true);
             }
         }
 
