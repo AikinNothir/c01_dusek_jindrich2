@@ -13,7 +13,7 @@ import java.util.List;
 
 public class Controller2D {
 
-    private enum Tool {LINE, POLYGON, BORDERFILL, BACKGROUNDFILL, SCANLINEFILL, CLIPPING}
+    private enum Tool {LINE, POLYGON, BORDERFILL, BACKGROUNDFILL, SCANLINEFILL, CLIPPING, CLIPPINGPOLYYGON}
 
     private final Panel panel;
 
@@ -47,10 +47,14 @@ public class Controller2D {
     private int clipEndX;
     private int clipEndY;
 
+    private final SutherlandHodgman polygonClipper = new SutherlandHodgman();
+    private final Polygon clippingPolygon;
+
     private final CohenSutherland clipper = new CohenSutherland();
 
     public Controller2D(Panel panel, Toolbar toolbar) {
         this.panel = panel;
+        this.clippingPolygon = createClippingPolygon();
 
         initToolbar(toolbar);
         initListeners();
@@ -97,6 +101,15 @@ public class Controller2D {
 
         toolbar.getClippingButton().addActionListener(e -> {
             activeTool = Tool.CLIPPING;
+            drawing = false;
+            polygonPointDrawing = false;
+            clippingDrawing = false;
+            clippingRectangleSet = false;
+            drawScene();
+        });
+
+        toolbar.getPolygonClippingButton().addActionListener(e -> {
+            activeTool = Tool.CLIPPINGPOLYYGON;
             drawing = false;
             polygonPointDrawing = false;
             clippingDrawing = false;
@@ -392,5 +405,17 @@ public class Controller2D {
         }
 
         return inside;
+    }
+
+    private Polygon createClippingPolygon() {
+        Polygon polygon = new Polygon();
+
+        polygon.addPoint(new Point(300, 200));
+        polygon.addPoint(new Point(800, 200));
+        polygon.addPoint(new Point(1000, 450));
+        polygon.addPoint(new Point(700, 700));
+        polygon.addPoint(new Point(250, 550));
+
+        return polygon;
     }
 }
