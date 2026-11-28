@@ -1,4 +1,3 @@
-
 package rasterize;
 
 import geometry.Point;
@@ -67,18 +66,14 @@ public class SutherlandHodgman {
         Polygon result = new Polygon();
 
         for (Vertex vertex : output) {
-            result.addPoint(new Point(
-                    (int) Math.round(vertex.x),
-                    (int) Math.round(vertex.y)
-            ));
+            result.addPoint(new Point((int) Math.round(vertex.x), (int) Math.round(vertex.y)));
         }
 
         return result;
     }
 
     private boolean isInside(Vertex point, Point a, Point b, double orientation) {
-        double cross = (b.getX() - a.getX()) * (point.y - a.getY())
-                - (b.getY() - a.getY()) * (point.x - a.getX());
+        double cross = (b.getX() - a.getX()) * (point.y - a.getY()) - (b.getY() - a.getY()) * (point.x - a.getX());
 
         return cross * orientation >= -0.000001;
     }
@@ -96,13 +91,9 @@ public class SutherlandHodgman {
             return new Vertex(start.x, start.y);
         }
 
-        double t = (edgeX * (a.getY() - start.y)
-                - edgeY * (a.getX() - start.x)) / denominator;
+        double t = (edgeX * (a.getY() - start.y) - edgeY * (a.getX() - start.x)) / denominator;
 
-        return new Vertex(
-                start.x + t * segmentX,
-                start.y + t * segmentY
-        );
+        return new Vertex(start.x + t * segmentX, start.y + t * segmentY);
     }
 
     private double getOrientation(List<Point> points) {
@@ -112,8 +103,7 @@ public class SutherlandHodgman {
             Point a = points.get(i);
             Point b = points.get((i + 1) % points.size());
 
-            area += (double) a.getX() * b.getY()
-                    - (double) b.getX() * a.getY();
+            area += (double) a.getX() * b.getY() - (double) b.getX() * a.getY();
         }
 
         return area >= 0 ? 1 : -1;

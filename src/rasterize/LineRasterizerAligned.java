@@ -15,18 +15,7 @@ public class LineRasterizerAligned extends LineRasterizer {
         int dy = y2 - y1;
 
         //possible candidates for endpoint of an aligned line
-        Point[] candidates = {
-                new Point(x2, y1),
-                new Point(x1, y2),
-                new Point(
-                        x1 + (int) Math.round((dx + dy) / 2.0),
-                        y1 + (int) Math.round((dx + dy) / 2.0)
-                ),
-                new Point(
-                        x1 + (int) Math.round((dx - dy) / 2.0),
-                        y1 - (int) Math.round((dx - dy) / 2.0)
-                )
-        };
+        Point[] candidates = {new Point(x2, y1), new Point(x1, y2), new Point(x1 + (int) Math.round((dx + dy) / 2.0), y1 + (int) Math.round((dx + dy) / 2.0)), new Point(x1 + (int) Math.round((dx - dy) / 2.0), y1 - (int) Math.round((dx - dy) / 2.0))};
 
         Point closest = candidates[0];
         double minDistance = distanceSquared(x2, y2, closest);

@@ -26,10 +26,7 @@ public class PolygonRasterizer {
         if (count < 2) {
             if (!closed && count == 1 && cursor != null) {
                 Point first = polygon.getPoint(0);
-                lineRasterizer.rasterize(
-                        first.getX(), first.getY(),
-                        cursor.getX(), cursor.getY()
-                );
+                lineRasterizer.rasterize(first.getX(), first.getY(), cursor.getX(), cursor.getY());
             }
             return;
         }
@@ -38,30 +35,18 @@ public class PolygonRasterizer {
             Point a = polygon.getPoint(i);
             Point b = polygon.getPoint(i + 1);
 
-            lineRasterizer.rasterize(
-                    a.getX(), a.getY(),
-                    b.getX(), b.getY()
-            );
+            lineRasterizer.rasterize(a.getX(), a.getY(), b.getX(), b.getY());
         }
 
         Point first = polygon.getPoint(0);
         Point last = polygon.getPoint(count - 1);
 
         if (closed) {
-            lineRasterizer.rasterize(
-                    last.getX(), last.getY(),
-                    first.getX(), first.getY()
-            );
+            lineRasterizer.rasterize(last.getX(), last.getY(), first.getX(), first.getY());
         } else if (cursor != null) {
-            lineRasterizer.rasterize(
-                    last.getX(), last.getY(),
-                    cursor.getX(), cursor.getY()
-            );
+            lineRasterizer.rasterize(last.getX(), last.getY(), cursor.getX(), cursor.getY());
 
-            lineRasterizer.rasterize(
-                    cursor.getX(), cursor.getY(),
-                    first.getX(), first.getY()
-            );
+            lineRasterizer.rasterize(cursor.getX(), cursor.getY(), first.getX(), first.getY());
         }
     }
 }

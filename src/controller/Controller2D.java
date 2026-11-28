@@ -7,13 +7,13 @@ import rasterize.*;
 import view.Panel;
 import view.Toolbar;
 
+import javax.swing.*;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
-import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.*;
 
 public class Controller2D {
 
@@ -212,8 +212,7 @@ public class Controller2D {
 
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (activeTool == Tool.CLIPPING && clippingDrawing &&
-                        e.getButton() == MouseEvent.BUTTON1) {
+                if (activeTool == Tool.CLIPPING && clippingDrawing && e.getButton() == MouseEvent.BUTTON1) {
 
                     clipEndX = e.getX();
                     clipEndY = e.getY();
@@ -310,8 +309,7 @@ public class Controller2D {
 
     //key events
     private void initKeyBindings() {
-        panel.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
-                .put(KeyStroke.getKeyStroke(KeyEvent.VK_C, 0), "clearCanvas");
+        panel.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_C, 0), "clearCanvas");
 
         panel.getActionMap().put("clearCanvas", new AbstractAction() {
             @Override
@@ -389,20 +387,10 @@ public class Controller2D {
                 Line clippedLine = clipper.clip(line, minX, minY, maxX, maxY);
 
                 if (clippedLine != null) {
-                    lineRasterizer.rasterize(
-                            clippedLine.getStart().getX(),
-                            clippedLine.getStart().getY(),
-                            clippedLine.getEnd().getX(),
-                            clippedLine.getEnd().getY()
-                    );
+                    lineRasterizer.rasterize(clippedLine.getStart().getX(), clippedLine.getStart().getY(), clippedLine.getEnd().getX(), clippedLine.getEnd().getY());
                 }
             } else {
-                lineRasterizer.rasterize(
-                        line.getStart().getX(),
-                        line.getStart().getY(),
-                        line.getEnd().getX(),
-                        line.getEnd().getY()
-                );
+                lineRasterizer.rasterize(line.getStart().getX(), line.getStart().getY(), line.getEnd().getX(), line.getEnd().getY());
             }
         }
 
@@ -463,9 +451,7 @@ public class Controller2D {
             Point a = points.get(i);
             Point b = points.get(j);
 
-            if ((a.getY() > y) != (b.getY() > y) &&
-                    x < (double) (b.getX() - a.getX()) *
-                            (y - a.getY()) / (b.getY() - a.getY()) + a.getX()) {
+            if ((a.getY() > y) != (b.getY() > y) && x < (double) (b.getX() - a.getX()) * (y - a.getY()) / (b.getY() - a.getY()) + a.getX()) {
                 inside = !inside;
             }
         }

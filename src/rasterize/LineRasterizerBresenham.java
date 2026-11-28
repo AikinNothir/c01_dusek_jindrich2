@@ -1,4 +1,3 @@
-
 package rasterize;
 
 import raster.Raster;
