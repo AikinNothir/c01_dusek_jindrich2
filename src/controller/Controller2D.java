@@ -13,7 +13,7 @@ import java.util.List;
 
 public class Controller2D {
 
-    private enum Tool {LINE, POLYGON, BORDERFILL, BACKGROUNDFILL, SCANLINEFILL, CLIPPING, CLIPPINGPOLYYGON}
+    private enum Tool {LINE, POLYGON, BORDERFILL, BACKGROUNDFILL, SCANLINEFILL, CLIPPING, POLYGONCLIPPING}
 
     private final Panel panel;
 
@@ -109,7 +109,7 @@ public class Controller2D {
         });
 
         toolbar.getPolygonClippingButton().addActionListener(e -> {
-            activeTool = Tool.CLIPPINGPOLYYGON;
+            activeTool = Tool.POLYGONCLIPPING;
             drawing = false;
             polygonPointDrawing = false;
             clippingDrawing = false;
@@ -351,8 +351,20 @@ public class Controller2D {
             }
         }
 
-        for (Polygon polygon : polygons) {
-            polygonRasterizer.rasterize(polygon, true);
+        if (activeTool == Tool.POLYGONCLIPPING) {
+            for (Polygon polygon : polygons) {
+                Polygon clippedPolygon = polygonClipper.clip(polygon, clippingPolygon);
+
+                if (clippedPolygon.getPointCount() >= 3) {
+                    polygonRasterizer.rasterize(clippedPolygon, true);
+                }
+            }
+
+            polygonRasterizer.rasterize(clippingPolygon, true);
+        } else {
+            for (Polygon polygon : polygons) {
+                polygonRasterizer.rasterize(polygon, true);
+            }
         }
 
 
